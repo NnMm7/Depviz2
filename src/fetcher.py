@@ -16,19 +16,10 @@ def fetch_package_metadata(package_name: str, version: str = "latest") -> dict:
     try:
         with urllib.request.urlopen(url, timeout=10) as response:
             raw = response.read()
-            
-        try:
-            data = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
-            raise FetchError(f"Некорректный JSON от {url}: {error}") from error
-            
-        if not isinstance(data, dict):
-            raise FetchError(f"Ожидался JSON-объект в {url}.")
-            
-        return data
-
+            return json.loads(raw.decode("utf-8"))
     except HTTPError as e:
         if e.code == 404:
+            # Если запрошенной версии нет (или "latest" не найден напрямую), берем корневой JSON
             url_root = f"{REGISTRY_URL}/{package_name}"
             try:
                 with urllib.request.urlopen(url_root, timeout=10) as response:
