@@ -1,11 +1,13 @@
 """Обход графа зависимостей (DFS с рекурсией)."""
 
 from dataclasses import dataclass, field
+
 from graph import Graph
 
 @dataclass
 class TraversalResult:
     """Результат обхода."""
+
     order: list[str] = field(default_factory=list)
     cycles: list[tuple[str, str]] = field(default_factory=list)
 
@@ -19,11 +21,21 @@ def traverse_dfs(
     result = TraversalResult()
     if root not in graph.adjacency:
         return result
+
     visited: set[str] = set()
     stack: set[str] = set()
-    _dfs(graph, root, 0, max_depth, exclude_substring, visited, stack, result)
+    _dfs(
+        graph,
+        root,
+        0,
+        max_depth,
+        exclude_substring,
+        visited,
+        stack,
+        result,
+        parent=None,
+    )
     return result
-
 
 def _is_excluded(name: str, exclude_substring: str | None) -> bool:
     """Проверяет, нужно ли исключить узел."""
@@ -40,6 +52,7 @@ def _dfs(
     visited: set[str],
     stack: set[str],
     result: TraversalResult,
+    parent: str | None = None,
 ) -> None:
     """Рекурсивная часть обхода."""
     if _is_excluded(name, exclude_substring):
@@ -47,16 +60,26 @@ def _dfs(
     if depth > max_depth:
         return
     if name in stack:
-        result.cycles.append((name, name))
+        result.cycles.append((parent or name, name))
         return
     if name in visited:
         return
+
     visited.add(name)
     stack.add(name)
     result.order.append(name)
+
     for child in graph.children(name):
         _dfs(
-            graph, child, depth + 1, max_depth,
-            exclude_substring, visited, stack, result,
+            graph,
+            child,
+            depth + 1,
+            max_depth,
+            exclude_substring,
+            visited,
+            stack,
+            result,
+            parent=name,
         )
+
     stack.discard(name)
