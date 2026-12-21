@@ -11,16 +11,22 @@ from fetcher import FetchError, fetch_package_metadata
 def run_stage_two(config: Config) -> int:
     """Получает и выводит прямые зависимости пакета из npm registry."""
     if config.test_mode:
-        print("Этап 2 не поддерживает тестовый режим.", file=sys.stderr)
+        print(
+            "Этап 2 не поддерживает тестовый режим.",
+            file=sys.stderr,
+        )
         return 3
-    
+
     print_config(config)
     try:
         metadata = fetch_package_metadata(config.package, config.version)
     except FetchError as error:
-        print(f"Ошибка получения данных: {error}", file=sys.stderr)
+        print(
+            f"Ошибка получения данных: {error}",
+            file=sys.stderr,
+        )
         return 4
-    
+
     deps = metadata.get("dependencies", {})
     print("direct_dependencies:")
     for name in sorted(deps.keys()):
@@ -33,7 +39,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = build_config(args)
     except ConfigError as error:
-        print(f"Ошибка конфигурации: {error}", file=sys.stderr)
+        print(
+            f"Ошибка конфигурации: {error}",
+            file=sys.stderr,
+        )
         return 2
     return run_stage_two(config)
 
