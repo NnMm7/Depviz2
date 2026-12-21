@@ -5,7 +5,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from config import Config, ConfigError, build_config, parse_args, print_config
+from config import (
+    Config,
+    ConfigError,
+    build_config,
+    parse_args,
+    print_config,
+)
 from fetcher import FetchError, fetch_package_metadata
 from graph import Graph
 from test_repo import RepoError, load_graph_from_file
@@ -31,9 +37,17 @@ def _build_graph_from_npm(
     deps = metadata.get("dependencies", {})
     for dep_name in deps.keys():
         graph.add_edge(package_name, dep_name)
-        _build_graph_from_npm(graph, dep_name, "latest", depth + 1, max_depth)
+        _build_graph_from_npm(
+            graph,
+            dep_name,
+            "latest",
+            depth + 1,
+            max_depth,
+        )
 
-def _print_dfs_tree(graph: Graph, root: str, max_depth: int) -> None:
+def _print_dfs_tree(
+    graph: Graph, root: str, max_depth: int
+) -> None:
     """Выводит дерево обхода в консоль."""
     print("\n=== Анализ графа зависимостей (DFS) ===")
     print(f"Стартовый узел: {root}")
@@ -41,11 +55,18 @@ def _print_dfs_tree(graph: Graph, root: str, max_depth: int) -> None:
     visited: set[str] = set()
     stack: set[str] = set()
 
-    def _dfs_print(node: str, depth: int, prefix: str, is_last: bool) -> None:
+    def _dfs_print(
+        node: str,
+        depth: int,
+        prefix: str,
+        is_last: bool,
+    ) -> None:
         connector = "└── " if is_last else "├── "
 
         if depth > max_depth:
-            print(f"{prefix}{connector}{node} (лимит глубины)")
+            print(
+                f"{prefix}{connector}{node} (лимит глубины)"
+            )
             return
         if node in stack:
             print(f"{prefix}{connector}{node} (цикл)")
@@ -59,7 +80,9 @@ def _print_dfs_tree(graph: Graph, root: str, max_depth: int) -> None:
         print(f"{prefix}{connector}{node}")
 
         children = graph.children(node)
-        child_prefix = prefix + ("    " if is_last else "│   ")
+        child_prefix = prefix + (
+            "    " if is_last else "│   "
+        )
         for i, child in enumerate(children):
             _dfs_print(
                 child,
@@ -71,9 +94,12 @@ def _print_dfs_tree(graph: Graph, root: str, max_depth: int) -> None:
         stack.discard(node)
 
     _dfs_print(root, 0, "", True)
-    print(f"\nОбход завершен. Всего узлов: {len(visited)}.")
+    print(
+        f"\nОбход завершен. Всего узлов: {len(visited)}."
+    )
 
 def run_stage_three(config: Config) -> int:
+    """Точка входа этапа 3: сбор и вывод графа."""
     print_config(config)
     graph = Graph()
 
@@ -83,26 +109,39 @@ def run_stage_three(config: Config) -> int:
             if config.package not in graph.adjacency:
                 graph.add_node(config.package)
         except (RepoError, ValueError) as error:
-            print(f"Ошибка сбора данных: {error}", file=sys.stderr)
+            print(
+                f"Ошибка сбора данных: {error}",
+                file=sys.stderr,
+            )
             return 4
     else:
         try:
             _build_graph_from_npm(
-                graph, config.package, config.version, 0, config.max_depth
+                graph,
+                config.package,
+                config.version,
+                0,
+                config.max_depth,
             )
         except Exception as e:
             print(f"Ошибка: {e}", file=sys.stderr)
             return 4
 
-    _print_dfs_tree(graph, config.package, config.max_depth)
+    _print_dfs_tree(
+        graph, config.package, config.max_depth
+    )
     return 0
 
 def main(argv: list[str] | None = None) -> int:
+    """Точка входа приложения."""
     args = parse_args(argv)
     try:
         config = build_config(args)
     except ConfigError as error:
-        print(f"Ошибка конфигурации: {error}", file=sys.stderr)
+        print(
+            f"Ошибка конфигурации: {error}",
+            file=sys.stderr,
+        )
         return 2
     return run_stage_three(config)
 
