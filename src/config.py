@@ -46,7 +46,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         prog="depviz",
         description="Визуализация графа зависимостей npm-пакета.",
     )
-    parser.add_argument("--package", required=True, help="Имя анализируемого пакета")
+    parser.add_argument(
+        "--package",
+        required=True,
+        help="Имя анализируемого пакета",
+    )
     parser.add_argument(
         "--source",
         required=True,
@@ -57,7 +61,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Режим работы с тестовым репозиторием",
     )
-    parser.add_argument("--pkg-version", default=DEFAULT_VERSION, help="Версия пакета")
+    parser.add_argument(
+        "--pkg-version",
+        default=DEFAULT_VERSION,
+        help="Версия пакета",
+    )
     parser.add_argument(
         "--output",
         default=DEFAULT_OUTPUT,
@@ -87,13 +95,19 @@ def validate_source(source: str, test_mode: bool) -> str:
         raise ConfigError("Источник не может быть пустым.")
     if test_mode:
         if not os.path.isfile(value):
-            raise ConfigError(f"Файл тестового репозитория не найден: {value}")
+            raise ConfigError(
+                f"Файл тестового репозитория не найден: {value}"
+            )
         if os.path.getsize(value) == 0:
-            raise ConfigError(f"Файл тестового репозитория пуст: {value}")
+            raise ConfigError(
+                f"Файл тестового репозитория пуст: {value}"
+            )
         return value
     parsed = urlparse(value)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        raise ConfigError("Ожидается корректный URL (http/https) либо --test-mode.")
+        raise ConfigError(
+            "Ожидается корректный URL (http/https) либо --test-mode."
+        )
     return value
 
 def validate_version(version: str) -> str:
@@ -112,19 +126,26 @@ def validate_output(output: str) -> str:
         raise ConfigError(f"Ожидается файл, а не каталог: {value}")
     directory = os.path.dirname(os.path.abspath(value)) or "."
     if not os.path.isdir(directory):
-        raise ConfigError(f"Каталог для вывода не существует: {directory}")
-    if not value.lower().endswith(ALLOWED_EXTENSIONS):
         raise ConfigError(
-            f"Расширение файла должно быть одним из: {', '.join(ALLOWED_EXTENSIONS)}"
+            f"Каталог для вывода не существует: {directory}"
+        )
+    if not value.lower().endswith(ALLOWED_EXTENSIONS):
+        allowed = ", ".join(ALLOWED_EXTENSIONS)
+        raise ConfigError(
+            f"Расширение файла должно быть одним из: {allowed}"
         )
     return value
 
 def validate_depth(depth: int) -> int:
     """Проверяет максимальную глубину анализа."""
     if depth < MIN_DEPTH:
-        raise ConfigError(f"Глубина не может быть меньше {MIN_DEPTH}.")
+        raise ConfigError(
+            f"Глубина не может быть меньше {MIN_DEPTH}."
+        )
     if depth > MAX_DEPTH_LIMIT:
-        raise ConfigError(f"Глубина не может превышать {MAX_DEPTH_LIMIT}.")
+        raise ConfigError(
+            f"Глубина не может превышать {MAX_DEPTH_LIMIT}."
+        )
     return depth
 
 def build_config(args: argparse.Namespace) -> Config:
