@@ -2,11 +2,14 @@
 
 import os
 import sys
+
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(__file__), "..", "src")
+)
 
-from config import (
+from config import (  # noqa: E402
     ConfigError,
     validate_depth,
     validate_output,
@@ -27,7 +30,8 @@ def test_package_bad(bad):
 
 def test_source_url_ok():
     """Проверка корректного URL."""
-    assert validate_source("https://github.com/x/y", False).startswith("https://")
+    result = validate_source("https://github.com/x/y", False)
+    assert result.startswith("https://")
 
 def test_source_url_bad():
     """Проверка некорректного URL."""
