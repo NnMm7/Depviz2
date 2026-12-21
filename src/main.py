@@ -1,6 +1,7 @@
 """CLI-прототип инструмента визуализации графа зависимостей (этап 1)."""
 
 import sys
+
 from config import ConfigError, build_config, parse_args, print_config
 
 def main(argv: list[str] | None = None) -> int:
