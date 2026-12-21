@@ -11,6 +11,17 @@ class TraversalResult:
     order: list[str] = field(default_factory=list)
     cycles: list[tuple[str, str]] = field(default_factory=list)
 
+@dataclass
+class TraversalContext:
+    """Состояние обхода: параметры и множества посещённых узлов."""
+
+    graph: Graph
+    max_depth: int
+    exclude_substring: str | None = None
+    visited: set[str] = field(default_factory=set)
+    stack: set[str] = field(default_factory=set)
+    result: TraversalResult = field(default_factory=TraversalResult)
+
 def traverse_dfs(
     graph: Graph,
     root: str,
@@ -22,19 +33,13 @@ def traverse_dfs(
     if root not in graph.adjacency:
         return result
 
-    visited: set[str] = set()
-    stack: set[str] = set()
-    _dfs(
-        graph,
-        root,
-        0,
-        max_depth,
-        exclude_substring,
-        visited,
-        stack,
-        result,
-        parent=None,
+    context = TraversalContext(
+        graph=graph,
+        max_depth=max_depth,
+        exclude_substring=exclude_substring,
+        result=result,
     )
+    _dfs(context, root, 0, parent=None)
     return result
 
 def _is_excluded(name: str, exclude_substring: str | None) -> bool:
@@ -44,42 +49,27 @@ def _is_excluded(name: str, exclude_substring: str | None) -> bool:
     return exclude_substring in name
 
 def _dfs(
-    graph: Graph,
+    context: TraversalContext,
     name: str,
     depth: int,
-    max_depth: int,
-    exclude_substring: str | None,
-    visited: set[str],
-    stack: set[str],
-    result: TraversalResult,
     parent: str | None = None,
 ) -> None:
     """Рекурсивная часть обхода."""
-    if _is_excluded(name, exclude_substring):
+    if _is_excluded(name, context.exclude_substring):
         return
-    if depth > max_depth:
+    if depth > context.max_depth:
         return
-    if name in stack:
-        result.cycles.append((parent or name, name))
+    if name in context.stack:
+        context.result.cycles.append((parent or name, name))
         return
-    if name in visited:
+    if name in context.visited:
         return
 
-    visited.add(name)
-    stack.add(name)
-    result.order.append(name)
+    context.visited.add(name)
+    context.stack.add(name)
+    context.result.order.append(name)
 
-    for child in graph.children(name):
-        _dfs(
-            graph,
-            child,
-            depth + 1,
-            max_depth,
-            exclude_substring,
-            visited,
-            stack,
-            result,
-            parent=name,
-        )
+    for child in context.graph.children(name):
+        _dfs(context, child, depth + 1, parent=name)
 
-    stack.discard(name)
+    context.stack.discard(name)
